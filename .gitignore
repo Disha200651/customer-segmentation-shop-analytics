@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+*.py[cod]
+*.db
+*.sqlite3
+models/*.joblib
+outputs/segmented_customers.csv
+data/uploaded_shop_customers.csv
+data/sample_shop_customers.csv
+.env
