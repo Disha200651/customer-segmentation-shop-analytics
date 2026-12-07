@@ -1,34 +1,135 @@
-# Customer Segmentation & Shop Analytics Dashboard
+<div align="center">
+  <h1>Customer Segmentation &amp; Shop Analytics Dashboard</h1>
+  <p>
+    A full-stack retail analytics and customer segmentation platform built with
+    <strong>Python</strong>, <strong>Flask</strong>, <strong>Scikit-Learn</strong>, and <strong>Chart.js</strong>.
+  </p>
+  <p>
+    <img src="https://img.shields.io/badge/Python-3.11+-3776AB?style=for-the-badge&logo=python&logoColor=white" alt="Python" />
+    <img src="https://img.shields.io/badge/Flask-Web_App-000000?style=for-the-badge&logo=flask&logoColor=white" alt="Flask" />
+    <img src="https://img.shields.io/badge/Scikit--Learn-K--Means_%26_DBSCAN-F7931E?style=for-the-badge&logo=scikit-learn&logoColor=white" alt="Scikit-Learn" />
+    <img src="https://img.shields.io/badge/Chart.js-BI_Dashboard-FF6384?style=for-the-badge&logo=chartdotjs&logoColor=white" alt="Chart.js" />
+  </p>
+</div>
 
-A full-stack customer segmentation application combining **K-Means Clustering** and **DBSCAN** in Python (`scikit-learn`, `pandas`, `numpy`) with a **Flask** backend API and an interactive **HTML/CSS/JavaScript + Chart.js** business intelligence dashboard[cite: 8, 10, 15, 19]. Designed so business and shop owners can upload customer CSV files, identify regular buyers, explore RFM-style customer segments, spot outliers, and act on targeted marketing recommendations[cite: 13, 19].
+<hr />
 
----
+<p>
+  Designed for <strong>Store Managers</strong> and <strong>Shop Owners</strong> to upload shop customer CSV datasets,
+  identify regular repeat buyers, segment shoppers into RFM-style behavioral personas, isolate anomalous buyers
+  (<code>DBSCAN = -1</code>), and act on targeted marketing recommendations.
+</p>
 
-## Project Architecture & Features
+<h2>Key Features</h2>
 
-* **ML Segmentation Pipeline (`src/segment.py`)**
-  * Auto-detects customer/shop columns (income/spend, spending score, purchase frequency, ID, name, contact, category, and optional age) or generates a sample shop dataset (`sample_shop_customers.csv`).
-  * Cleans missing numeric values via median imputation and caps extreme IQR outliers on a copy for K-Means stability while keeping unclipped scaled data for DBSCAN outlier detection (`label = -1`).
-  * Standardizes features with `StandardScaler`, evaluates K-Means cluster counts using Inertia (Elbow Method) and Silhouette Score, fits `KMeans` and `DBSCAN`, and generates per-customer and per-segment recommendations.
-  * Persists `models/scaler_km.joblib`, `models/kmeans_model.joblib`, `models/run_meta.joblib`, and `outputs/segmented_customers.csv`.
-* **Flask Backend API (`src/app.py`)**
-  * `GET /` — Renders the interactive BI dashboard (`templates/index.html`).
-  * `GET /api/overview` — Returns KPIs, RFM-style segment summaries, category and age/income band breakdowns, top customers, regular buyers, and full customer rows.
-  * `POST /api/upload` — Validates and processes an uploaded `.csv` file with configurable `k` (segments) and `eps` (DBSCAN radius), returning friendly error messages on empty files or missing columns.
-  * `POST /api/predict` — Scores a single new or walk-in customer (`annual_income`, `spending_score`, `purchase_frequency`) using the saved scaler and K-Means model.
-  * `GET /api/sample-csv` & `GET /api/download` — Downloads a sample shop CSV or exports `outputs/segmented_customers.csv`.
-* **BI Dashboard Frontend (`templates/index.html`, `static/style.css`, `static/app.js`)**
-  * Dark-teal/navy BI header, 6-card KPI strip, CSV upload & tuning controls, and interactive segment pills, category filter dropdown, and live search bar.
-  * Charts powered by Chart.js: **Frequency vs. Spend Score** scatter plot (with DBSCAN `-1` outliers highlighted), **Customers per Segment** bar chart, **Sales / Spend by Category** chart, and optional **Age Group / Income Band** chart.
-  * **Top 10 Customers** table and **Customer Segmentation Summary** table with in-cell horizontal progress bars (green = strong/loyal, amber = at-risk, red = lost).
-  * **Who Buys Regularly** highlights, **Segment Recommendations**, a sortable/paginated **Segmented Customers Directory** with names and details, and a **Quick Check** customer scorer.
+<table>
+  <thead>
+    <tr>
+      <th>Module</th>
+      <th>Capabilities</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>ML Segmentation Pipeline</strong><br /><code>src/segment.py</code></td>
+      <td>
+        <ul>
+          <li>Auto-detects shop CSV columns (<code>Customer_ID</code>, <code>Customer_Name</code>, <code>Contact</code>, <code>Category</code>, <code>Age</code>, <code>Annual_Income</code>, <code>Spending_Score</code>, <code>Purchase_Frequency</code>) or generates a sample shop CSV.</li>
+          <li>Handles missing values via median imputation and caps extreme IQR outliers for K-Means stability while preserving unclipped scaled data for DBSCAN outlier detection (<code>-1</code>).</li>
+          <li>Standardizes features with <code>StandardScaler</code>, evaluates cluster quality via Elbow Inertia and Silhouette Score, fits <code>KMeans</code> and <code>DBSCAN</code>, and generates per-customer recommendations.</li>
+        </ul>
+      </td>
+    </tr>
+    <tr>
+      <td><strong>Role-Based Auth &amp; API</strong><br /><code>src/app.py</code></td>
+      <td>
+        <ul>
+          <li><strong>Store Manager (<code>manager</code>):</strong> Full operational access to upload CSVs, tune <code>k</code> and <code>eps</code>, score walk-in customers, download CSV exports, and view full customer contacts.</li>
+          <li><strong>Shop Owner (<code>owner</code>):</strong> Executive read-only dashboard access with contact numbers masked (<code>98******52</code>) for privacy.</li>
+          <li>REST endpoints for overview metrics, CSV upload, single-customer prediction, sample CSV download, and segmented CSV export.</li>
+        </ul>
+      </td>
+    </tr>
+    <tr>
+      <td><strong>Interactive BI Dashboard</strong><br /><code>templates/</code> &amp; <code>static/</code></td>
+      <td>
+        <ul>
+          <li>Split-screen SaaS sign-in screen (<code>login.html</code>) with password toggle and quick-fill demo chips.</li>
+          <li>6-card KPI strip, segment filter pills, category dropdown, and live customer search.</li>
+          <li>Chart.js scatter matrix (<strong>Frequency vs. Spend Score</strong> with red DBSCAN outliers), segment counts, category sales, and age/income band charts.</li>
+          <li>In-cell progress bar tables for <strong>Top 10 Customers</strong> and <strong>Customer Segmentation Summary</strong>, plus a sortable/paginated directory.</li>
+        </ul>
+      </td>
+    </tr>
+  </tbody>
+</table>
 
----
+<h2>REST API Endpoints</h2>
 
-## Folder Structure
+<table>
+  <thead>
+    <tr>
+      <th>Method</th>
+      <th>Endpoint</th>
+      <th>Access</th>
+      <th>Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>GET</code>, <code>POST</code></td>
+      <td><code>/login</code></td>
+      <td>Public</td>
+      <td>Sign-in page and session authentication</td>
+    </tr>
+    <tr>
+      <td><code>GET</code>, <code>POST</code></td>
+      <td><code>/logout</code></td>
+      <td>Authenticated</td>
+      <td>Terminate session and redirect to <code>/login</code></td>
+    </tr>
+    <tr>
+      <td><code>GET</code></td>
+      <td><code>/</code></td>
+      <td>Authenticated</td>
+      <td>Render role-gated BI dashboard (<code>templates/index.html</code>)</td>
+    </tr>
+    <tr>
+      <td><code>GET</code></td>
+      <td><code>/api/overview</code></td>
+      <td>Authenticated</td>
+      <td>Return KPIs, RFM segments, chart datasets, top lists, and customer rows</td>
+    </tr>
+    <tr>
+      <td><code>POST</code></td>
+      <td><code>/api/upload</code></td>
+      <td>Manager</td>
+      <td>Upload shop <code>.csv</code>, run K-Means + DBSCAN, and update models</td>
+    </tr>
+    <tr>
+      <td><code>POST</code></td>
+      <td><code>/api/predict</code></td>
+      <td>Manager</td>
+      <td>Predict segment and action for a single walk-in customer</td>
+    </tr>
+    <tr>
+      <td><code>GET</code></td>
+      <td><code>/api/sample-csv</code></td>
+      <td>Manager</td>
+      <td>Download a sample shop dataset (<code>sample_shop_customers.csv</code>)</td>
+    </tr>
+    <tr>
+      <td><code>GET</code></td>
+      <td><code>/api/download</code></td>
+      <td>Manager</td>
+      <td>Export <code>outputs/segmented_customers.csv</code></td>
+    </tr>
+  </tbody>
+</table>
 
-```text
-customer-segmentation/
+<h2>Folder Structure</h2>
+
+<pre><code>customer-segmentation/
 ├── data/
 │   ├── customers.csv
 │   ├── sample_shop_customers.csv
@@ -49,46 +150,44 @@ customer-segmentation/
 │   ├── app.js
 │   └── style.css
 ├── templates/
-│   └── index.html
+│   ├── index.html
+│   └── login.html
 ├── .venv/
-└── requirements.txt
-```
+└── requirements.txt</code></pre>
 
----
+<h2>Setup &amp; Local Execution</h2>
 
-## Setup & Installation
-
-1. Navigate to the project folder and activate your virtual environment in PowerShell:
-
-```powershell
-cd "D:\Haegl\AI ML Projects\customer-segmentation"
-.\.venv\Scripts\Activate.ps1
-```
-
-2. Install dependencies (if not already installed):
-
-```powershell
-python -m pip install -r requirements.txt
-```
-
----
-
-## Running the Pipeline & Web App
-
-### Run Batch Segmentation Only
-```powershell
-$env:PYTHONDONTWRITEBYTECODE="1"
+<ol>
+  <li>
+    <strong>Navigate to the project folder and activate your virtual environment (PowerShell):</strong>
+    <pre><code>cd "D:\Haegl\AI ML Projects\customer-segmentation"
+.\.venv\Scripts\Activate.ps1</code></pre>
+  </li>
+  <li>
+    <strong>Install dependencies:</strong>
+    <pre><code>python -m pip install -r requirements.txt</code></pre>
+  </li>
+  <li>
+    <strong>Run batch segmentation (optional):</strong>
+    <pre><code>$env:PYTHONDONTWRITEBYTECODE="1"
 $env:OPENBLAS_NUM_THREADS="1"
 $env:OMP_NUM_THREADS="1"
-python .\src\segment.py
-```
-
-### Start the Flask Dashboard Server
-```powershell
-$env:PYTHONDONTWRITEBYTECODE="1"
+python .\src\segment.py</code></pre>
+  </li>
+  <li>
+    <strong>Start the Flask dashboard server:</strong>
+    <pre><code>$env:PYTHONDONTWRITEBYTECODE="1"
 $env:OPENBLAS_NUM_THREADS="1"
 $env:OMP_NUM_THREADS="1"
-python .\src\app.py
-```
+python .\src\app.py</code></pre>
+  </li>
+</ol>
 
-Open **`http://127.0.0.1:5000`** in your browser to explore the sample shop data or upload your own CSV file.
+<p>
+  Open <code>http://127.0.0.1:5000</code> in your browser and sign in using the demo roles:
+</p>
+
+<ul>
+  <li><strong>Store Manager:</strong> <code>manager@shop.local</code> / <code>Manager@123</code></li>
+  <li><strong>Shop Owner:</strong> <code>owner@shop.local</code> / <code>Owner@123</code></li>
+</ul>
